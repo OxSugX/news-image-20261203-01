@@ -1,10 +1,19 @@
 #!/usr/bin/env python3
-"""news-image-20261203 entry program.
+"""The World in One Day — Thursday, 3 December 2026.
 
-Copies the rendered front page (entry.png) to the grading output
-directory. Standard library only; no network, no randomness, no
-environment dependence. Running it twice produces a byte-identical
-output file.
+Entry for the make.fun bounty "Sum up 3 December's world news in one
+image" (news-image-20261203): a 1024x1024 newspaper front page summing
+up the world's news of 3 December 2026 in six verified stories — Kim
+Jong Un touring Tianjin as his first state visit to China ends (lead),
+South Korea's top court upholding the ex-first lady's five-year term,
+oil climbing a third day on Gulf tanker attacks, Sheikh Hasina
+deferring her return to Bangladesh, the dollar at a 21-month high,
+and UK electric-car sales at a record since the ZEV mandate.
+
+This program copies the rendered front page (entry.png) to the
+grading output directory. Standard library only; no network, no
+randomness, no environment dependence. Running it twice produces a
+byte-identical output file.
 
 The output directory is provided by the grader (pre-created and
 writable). This program only opens the output file inside it for
