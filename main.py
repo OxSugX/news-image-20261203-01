@@ -1,68 +1,79 @@
 #!/usr/bin/env python3
-"""The World in One Day — Thursday, 3 December 2026.
+"""Salin entry.png di samping skrip ini ke folder keluaran Make.fun.
 
-Entry for the make.fun bounty "Sum up 3 December's world news in one
-image" (news-image-20261203): a 1024x1024 newspaper front page summing
-up the world's news of 3 December 2026 in six verified stories — Kim
-Jong Un touring Tianjin as his first state visit to China ends (lead),
-South Korea's top court upholding the ex-first lady's five-year term,
-oil climbing a third day on Gulf tanker attacks, Sheikh Hasina
-deferring her return to Bangladesh, the dollar at a 21-month high,
-and UK electric-car sales at a record since the ZEV mandate.
-
-This program copies the rendered front page (entry.png) to the
-grading output directory. Standard library only; no network, no
-randomness, no environment dependence. Running it twice produces a
-byte-identical output file.
-
-The output directory is provided by the grader (pre-created and
-writable). This program only opens the output file inside it for
-writing; it does not touch the directory itself.
+Folder keluaran dibaca dari MAKEFUN_OUTPUT_DIR, lalu MAKEFUN_OUTPUT,
+dan terakhir jatuh ke /output. Program ini hanya menulis satu berkas
+(entry.png) di dalam folder tersebut dan mengubah izin berkas itu saja.
+Tidak ada jaringan, tidak ada acak, tidak ada efek samping lain.
 """
+
 import hashlib
 import os
 import sys
 
-SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.png")
-# Grader convention first, then the generic name, then the default.
-OUTPUT_DIR = (
-    os.environ.get("MAKEFUN_OUTPUT_DIR")
-    or os.environ.get("MAKEFUN_OUTPUT")
-    or "/output"
-)
-OUTPUT = os.path.join(OUTPUT_DIR, "entry.png")
+CHUNK = 1024 * 1024
 
 
-def sha256_hex(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
+def cari_folder_keluaran():
+    """Pilih folder keluaran dari environment, dengan urutan prioritas."""
+    for kunci in ("MAKEFUN_OUTPUT_DIR", "MAKEFUN_OUTPUT"):
+        nilai = os.environ.get(kunci)
+        if nilai:
+            return nilai
+    return "/output"
 
 
-def main():
-    if not os.path.isfile(SOURCE):
-        print("error: entry.png not found next to main.py", file=sys.stderr)
+def sidik_jari(nama_berkas):
+    """Hitung SHA-256 hex dari sebuah berkas biner, dibaca per potongan."""
+    pencatat = hashlib.sha256()
+    with open(nama_berkas, "rb") as pegangan:
+        while True:
+            potongan = pegangan.read(CHUNK)
+            if not potongan:
+                break
+            pencatat.update(potongan)
+    return pencatat.hexdigest()
+
+
+def salin_dan_hitung(asal, tujuan):
+    """Salin berkas biner per potongan; kembalikan jumlah byte yang disalin."""
+    total = 0
+    with open(asal, "rb") as masuk, open(tujuan, "wb") as keluar:
+        while True:
+            potongan = masuk.read(CHUNK)
+            if not potongan:
+                break
+            keluar.write(potongan)
+            total += len(potongan)
+    return total
+
+
+def jalan():
+    folder_skrip = os.path.dirname(os.path.abspath(__file__))
+    sumber = os.path.join(folder_skrip, "entry.png")
+
+    if not os.path.isfile(sumber):
+        print(f"error: berkas sumber tidak ditemukan: {sumber}", file=sys.stderr)
         return 1
 
-    with open(SOURCE, "rb") as src:
-        data = src.read()
-    with open(OUTPUT, "wb") as dst:
-        dst.write(data)
-    os.chmod(OUTPUT, 0o644)
+    folder_tujuan = cari_folder_keluaran()
+    hasil = os.path.join(folder_tujuan, "entry.png")
 
-    src_hash = sha256_hex(SOURCE)
-    dst_hash = sha256_hex(OUTPUT)
-    if src_hash != dst_hash:
-        print("error: output hash does not match source", file=sys.stderr)
+    jumlah_byte = salin_dan_hitung(sumber, hasil)
+    os.chmod(hasil, 0o644)
+
+    sidik_asal = sidik_jari(sumber)
+    sidik_hasil = sidik_jari(hasil)
+    if sidik_asal != sidik_hasil:
+        print("error: SHA-256 berkas hasil tidak sama dengan berkas sumber",
+              file=sys.stderr)
         return 1
 
-    print("entry.png -> %s" % OUTPUT)
-    print("bytes: %d" % len(data))
-    print("sha256: %s" % src_hash)
+    print(hasil)
+    print(jumlah_byte)
+    print(sidik_hasil)
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(jalan())
